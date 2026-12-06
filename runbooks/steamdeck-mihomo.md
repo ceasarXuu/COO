@@ -55,3 +55,10 @@ sudo systemctl restart mihomo
 - 部署 TUN 时先用 `systemd-run --on-active=10min --unit=mihomo-safety systemctl stop mihomo`
   做自动回滚，验证 SSH/网络正常后再取消定时器。
 - 无 tty 的 ssh 会话里 `sudo` 不会缓存凭据，root 操作要放在一次 `sudo bash -s` / `ssh -tt` 里完成。
+- **Steam 商店 -105 / invalid SSL Certificate**：Deck 上残留的 Steam Community 302 加速工具
+  （`steamcommunity302.service`，监听 127.0.0.1:443 做 TLS 中间人，CA 为
+  `steamcommunityCA.crt`）配合 `/etc/hosts` 里几百条 `#S302` 条目把 Steam 域名指向 127.0.0.1。
+  处理：备份 `/etc/hosts` 后注释 `#S302` 条目、`systemctl disable --now steamcommunity302.service`，
+  刷新 DNS（`resolvectl flush-caches`）并重启 steamwebhelper。
+- `pkill -f steamwebhelper` 在远程命令里会连自己所在的 shell 一起杀掉（命令行含同样字符串），
+  要么用 `pkill -x`，要么接受会话中断后再单独确认状态。
